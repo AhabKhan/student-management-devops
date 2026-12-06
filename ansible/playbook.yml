@@ -1,0 +1,24 @@
+---
+- name: Configure Student Management System environment
+  hosts: webservers
+  gather_facts: false
+
+  vars:
+    app_config_dir: "/home/ahab/student-mgmt-config"
+    env_file_path: "/home/ahab/student-mgmt-config/app.env"
+
+  tasks:
+    - name: Ensure application configuration directory exists
+      ansible.builtin.file:
+        path: "{{ app_config_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Configure application environment file
+      ansible.builtin.copy:
+        dest: "{{ env_file_path }}"
+        mode: "0644"
+        content: |
+          APP_NAME=StudentManagementSystem
+          APP_ENV=production
+          APP_PORT=5000
