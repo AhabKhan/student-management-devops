@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 32px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .badge {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #38bdf8;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    button, .btn-link {
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 14px;
+    }
+    .btn-primary { background: #0284c7; color: white; }
+    .btn-edit { background: #d97706; color: white; }
+    .btn-delete { background: #dc2626; color: white; }
+    .btn-cancel { background: #475569; color: white; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #334155;
+    }
+    th { color: #94a3b8; font-size: 13px; }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .actions form { margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Student Management System</h1>
+      <span class="badge">Build {{ version }}</span>
+    </div>
+
+    {% if student_to_edit %}
+    <div class="card">
+      <h2>Update Student #{{ student_to_edit["id"] }}</h2>
+      <form action="{{ url_for('update_student', student_id=student_to_edit['id']) }}" method="POST">
+        <div class="grid">
+          <input type="text" name="name" value="{{ student_to_edit['name'] }}" required />
+          <input type="email" name="email" value="{{ student_to_edit['email'] }}" required />
+          <input type="text" name="course" value="{{ student_to_edit['course'] }}" required />
+          <input type="text" name="semester" value="{{ student_to_edit['semester'] }}" required />
+        </div>
+        <div style="margin-top: 14px; display: flex; gap: 10px;">
+          <button type="submit" class="btn-edit">Save Changes</button>
+          <a href="{{ url_for('index') }}" class="btn-link btn-cancel">Cancel</a>
+        </div>
+      </form>
+    </div>
+    {% else %}
+    <div class="card">
+      <h2>Add Student</h2>
+      <form action="{{ url_for('add_student') }}" method="POST">
+        <div class="grid">
+          <input type="text" name="name" placeholder="Student Name" required />
+          <input type="email" name="email" placeholder="student@bahria.edu.pk" required />
+          <input type="text" name="course" placeholder="Software Engineering" required />
+          <input type="text" name="semester" placeholder="7th" required />
+        </div>
+        <div style="margin-top: 14px;">
+          <button type="submit" class="btn-primary">Add Student</button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h2>All Students ({{ students|length }})</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Course</th>
+            <th>Semester</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          <tr>
+            <td>{{ student["id"] }}</td>
+            <td>{{ student["name"] }}</td>
+            <td>{{ student["email"] }}</td>
+            <td>{{ student["course"] }}</td>
+            <td>{{ student["semester"] }}</td>
+            <td class="actions">
+              <a href="{{ url_for('index', edit_id=student['id']) }}" class="btn-link btn-edit">Edit</a>
+              <form action="{{ url_for('delete_student', student_id=student['id']) }}" method="POST">
+                <button type="submit" class="btn-delete">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6">No students added yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
